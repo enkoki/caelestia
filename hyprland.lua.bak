@@ -1,0 +1,30 @@
+local var_hypr = "~/.config/hypr"
+local var_cConf = "~/.config/caelestia"
+
+-- Variables (colours + other vars)
+hl.exec_cmd("cp -L --no-preserve=mode --update=none " .. var_hypr .. "/scheme/default.conf " .. var_hypr .. "/scheme/current.conf")
+require("scheme.current")
+require("variables")
+
+-- Maybe create hyprland configs
+hl.exec_cmd(var_hypr .. "/scripts/configs.fish " .. var_cConf)
+
+-- User variables
+dofile("/home/enko/.config/caelestia/hypr-vars.lua")
+
+-- Default monitor conf
+hl.monitor({
+    output = "eDP-1",
+    disabled = false,
+    mode = "preferred",
+    position = "auto",
+    scale = 1,
+})
+
+-- Configs
+
+-- User configs
+dofile("/home/enko/.config/caelestia/hypr-user.lua")
+
+-- HyprMod managed settings
+require("hyprland-gui")
