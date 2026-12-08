@@ -1,18 +1,23 @@
-local var_hypr = "~/.config/hypr"
-local var_cConf = "~/.config/caelestia"
+-- Lua equivalent of the previous modular hyprland.conf setup.
+-- Keep colours dynamic so Caelestia theme changes apply after a reload.
+local colours = {}
+for line in io.lines(os.getenv("HOME") .. "/.config/hypr/scheme/current.conf") do
+    local name, value = line:match("^%s*%$([%w_]+)%s*=%s*([^%s#]+)")
+    if name then
+        colours[name] = value
+    end
+end
 
--- Variables (colours + other vars)
-hl.exec_cmd("cp -L --no-preserve=mode --update=none " .. var_hypr .. "/scheme/default.conf " .. var_hypr .. "/scheme/current.conf")
-require("scheme.current")
-require("variables")
+local surface = colours.surface
+local surfaceContainer = colours.surfaceContainer
+local onPrimary = colours.onPrimary
+local shadowColour = "rgba(" .. surface .. "d4)"
+local activeWindowBorderColour = "rgba(" .. colours.primary .. "e6)"
+local inactiveWindowBorderColour = "rgba(" .. colours.onSurfaceVariant .. "11)"
+local primaryd4 = colours.primary .. "d4"
+local outlined4 = colours.outline .. "d4"
+local secondaryd4 = colours.secondary .. "d4"
 
--- Maybe create hyprland configs
-hl.exec_cmd(var_hypr .. "/scripts/configs.fish " .. var_cConf)
-
--- User variables
-dofile("/home/enko/.config/caelestia/hypr-vars.lua")
-
--- Default monitor conf
 hl.monitor({
     output = "eDP-1",
     disabled = false,
@@ -21,10 +26,967 @@ hl.monitor({
     scale = 1,
 })
 
--- Configs
+-- ---- variables.conf ----
+-- ### Hyprland ###
+-- Apps
+local terminal = "foot"
+local browser = "firefox"
+local editor = "code"
+local fileExplorer = "dolphin"
 
--- User configs
+-- Touchpad
+local touchpadDisableTyping = true
+local touchpadScrollFactor = 0.3
+local workspaceSwipeFingers = 4
+local gestureFingers = 3
+local gestureFingersMore = 4
+
+-- Blur
+local blurEnabled = true
+local blurSpecialWs = false
+local blurPopups = true
+local blurInputMethods = true
+local blurSize = 8
+local blurPasses = 2
+local blurXray = false
+
+-- Shadow
+local shadowEnabled = true
+local shadowRange = 20
+local shadowRenderPower = 3
+
+-- Gaps
+local workspaceGaps = 20
+local windowGapsIn = 5
+local windowGapsOut = 10
+local singleWindowGapsOut = 20
+
+-- Window styling
+local windowOpacity = 0.95
+local windowRounding = 15
+
+local windowBorderSize = 1
+
+-- Misc
+local volumeStep = 10 -- In percent
+local cursorTheme = "sweet-cursors"
+local cursorSize = 24
+
+-- ### Keybinds ###
+-- Workspaces
+local kbMoveWinToWs = "SUPER + ALT"
+local kbMoveWinToWsGroup = "CTRL + SUPER + ALT"
+local kbGoToWs = "SUPER"
+local kbGoToWsGroup = "CTRL + SUPER"
+
+local kbNextWs = "CTRL + SUPER, right"
+local kbPrevWs = "CTRL + SUPER, left"
+
+local kbToggleSpecialWs = "SUPER, S"
+
+-- Window groups
+local kbWindowGroupCycleNext = "ALT, Tab"
+local kbWindowGroupCyclePrev = "SHIFT + ALT, Tab"
+local kbUngroup = "SUPER, U"
+local kbToggleGroup = "SUPER, Comma"
+
+-- Window actions
+local kbMoveWindow = "SUPER, Z"
+local kbResizeWindow = "SUPER, X"
+local kbWindowPip = "SUPER + ALT, Backslash"
+local kbPinWindow = "SUPER, P"
+local kbWindowFullscreen = "SUPER + ALT, F"
+local kbWindowBorderedFullscreen = "SUPER, F"
+local kbToggleWindowFloating = "SUPER + ALT, Space"
+local kbCloseWindow = "SUPER, Q"
+
+-- Special workspace toggles
+local kbSystemMonitor = "CTRL + SHIFT, Escape"
+local kbMusic = "SUPER, M"
+local kbCommunication = "SUPER, D"
+local kbTodo = "SUPER, R"
+
+-- Apps
+local kbTerminal = "SUPER, T"
+local kbBrowser = "SUPER, B"
+local kbEditor = "SUPER, C"
+local kbFileExplorer = "SUPER, E"
+
+-- Misc
+local kbSession = "CTRL + ALT, Delete"
+local kbShowSidebar = "SUPER, N"
+local kbClearNotifs = "CTRL + ALT, C"
+local kbShowPanels = "SUPER, K"
+local kbLock = "SUPER, L"
+local kbRestoreLock = "SUPER + ALT, L"
+
+-- ---- hyprland/env.conf ----
+-- ############# Themes #############
+hl.env("QT_QPA_PLATFORMTHEME", "qtengine")
+hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+hl.env("QT_AUTO_SCREEN_SCALE_FACTOR", "1")
+hl.env("XCURSOR_THEME", cursorTheme)
+hl.env("XCURSOR_SIZE", tostring(cursorSize))
+
+-- ######## Toolkit backends ########
+hl.env("GDK_BACKEND", "wayland,x11")
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("SDL_VIDEODRIVER", "wayland,x11,windows")
+hl.env("CLUTTER_BACKEND", "wayland")
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+
+-- ####### XDG specifications #######
+hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
+hl.env("XDG_SESSION_TYPE", "wayland")
+hl.env("XDG_SESSION_DESKTOP", "Hyprland")
+
+-- ############# Others #############
+hl.env("_JAVA_AWT_WM_NONREPARENTING", "1")
+
+-- ---- hyprland/general.conf ----
+
+hl.curve("specialWorkSwitch", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })
+hl.curve("emphasizedAccel", { type = "bezier", points = { { 0.3, 0 }, { 0.8, 0.15 } } })
+hl.curve("emphasizedDecel", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })
+hl.curve("standard", { type = "bezier", points = { { 0.2, 0 }, { 0, 1 } } })
+hl.animation({
+    leaf = "layersIn",
+    enabled = true,
+    speed = 5,
+    bezier = "emphasizedDecel",
+    style = "slide",
+})
+hl.animation({
+    leaf = "layersOut",
+    enabled = true,
+    speed = 4,
+    bezier = "emphasizedAccel",
+    style = "slide",
+})
+hl.animation({
+    leaf = "fadeLayers",
+    enabled = true,
+    speed = 5,
+    bezier = "standard",
+})
+hl.animation({
+    leaf = "windowsIn",
+    enabled = true,
+    speed = 5,
+    bezier = "emphasizedDecel",
+})
+hl.animation({
+    leaf = "windowsOut",
+    enabled = true,
+    speed = 3,
+    bezier = "emphasizedAccel",
+})
+hl.animation({
+    leaf = "windowsMove",
+    enabled = true,
+    speed = 6,
+    bezier = "standard",
+})
+hl.animation({
+    leaf = "workspaces",
+    enabled = true,
+    speed = 5,
+    bezier = "standard",
+})
+hl.animation({
+    leaf = "specialWorkspace",
+    enabled = true,
+    speed = 4,
+    bezier = "specialWorkSwitch",
+    style = "slidefadevert 15%",
+})
+hl.animation({
+    leaf = "fade",
+    enabled = true,
+    speed = 6,
+    bezier = "standard",
+})
+hl.animation({
+    leaf = "fadeDim",
+    enabled = true,
+    speed = 6,
+    bezier = "standard",
+})
+hl.animation({
+    leaf = "border",
+    enabled = true,
+    speed = 6,
+    bezier = "standard",
+})
+
+hl.window_rule({
+    match = {
+        fullscreen = false,
+    },
+    opacity = windowOpacity .. " override",
+})
+
+hl.window_rule({
+    match = {
+        class = "foot|equibop|org\\.quickshell|imv|swappy",
+    },
+    opaque = true,
+})
+
+hl.window_rule({
+    match = {
+        float = true,
+        xwayland = false,
+    },
+    center = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "guifetch",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "yad",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "zenity",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "wev",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "org\\.gnome\\.FileRoller",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "file-roller",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "blueman-manager",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "com\\.github\\.GradienceTeam\\.Gradience",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "feh",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "imv",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "system-config-printer",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "org\\.quickshell",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "foot",
+        title = "nmtui",
+    },
+    float = true,
+    size = "60% 70%",
+    center = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "org\\.gnome\\.Settings",
+    },
+    float = true,
+    size = "70% 80%",
+    center = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "org\\.pulseaudio\\.pavucontrol|yad-icon-browser",
+    },
+    float = true,
+    size = "60% 70%",
+    center = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "nwg-look",
+    },
+    float = true,
+    size = "50% 60%",
+    center = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "btop",
+    },
+    workspace = "special:sysmon",
+})
+
+hl.window_rule({
+    match = {
+        class = "feishin|Spotify|Supersonic|Cider|com.github.th_ch.youtube_music|Plexamp",
+    },
+    workspace = "special:music",
+})
+
+hl.window_rule({
+    match = {
+        initial_title = "Spotify( Free)?",
+    },
+    workspace = "special:music",
+})
+
+hl.window_rule({
+    match = {
+        class = "discord|equibop|vesktop|whatsapp",
+    },
+    workspace = "special:communication",
+})
+
+hl.window_rule({
+    match = {
+        class = "Todoist",
+    },
+    workspace = "special:todo",
+})
+
+hl.window_rule({
+    match = {
+        title = "(Select|Open)( a)? (File|Folder)(s)?",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        title = "File (Operation|Upload)( Progress)?",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        title = ".* Properties",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        title = "Export Image as PNG",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        title = "GIMP Crash Debug",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        title = "Save As",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        title = "Library",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        title = "Picture(-| )in(-| )[Pp]icture",
+    },
+    move = "100%-w-2% 100%-w-3%",
+    keep_aspect_ratio = true,
+    float = true,
+    pin = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "krita|gimp|inkscape|darktable|resolve|kdenlive|shotcut|blender|godot",
+    },
+    opaque = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "^(ueberzugpp_.*)$",
+    },
+    float = true,
+    no_initial_focus = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "steam",
+    },
+    rounding = 10,
+})
+
+hl.window_rule({
+    match = {
+        title = "Friends List",
+        class = "steam",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "(steam_app_(default|[0-9]+))|gamescope",
+    },
+    opaque = true,
+    immediate = true,
+    idle_inhibit = "always",
+})
+
+hl.window_rule({
+    match = {
+        class = "com-atlauncher-App",
+        title = "ATLauncher Console",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        class = "PandoraLauncher",
+        title = "Minecraft Game Output",
+    },
+    float = true,
+})
+
+hl.window_rule({
+    match = {
+        title = "Fusion360|(Marking Menu)",
+        class = "fusion360\\.exe",
+    },
+    no_blur = true,
+})
+
+hl.window_rule({
+    match = {
+        xwayland = 1,
+        title = "win[0-9]+",
+    },
+    no_dim = true,
+    no_shadow = true,
+    rounding = 10,
+})
+
+hl.workspace_rule({
+    workspace = "w[tv1]s[false]",
+    gaps_out = singleWindowGapsOut,
+})
+
+hl.workspace_rule({
+    workspace = "f[1]s[false]",
+    gaps_out = singleWindowGapsOut,
+})
+
+hl.layer_rule({
+    match = { namespace = "hyprpicker" },
+    animation = "fade",
+})
+
+hl.layer_rule({
+    match = { namespace = "logout_dialog" },
+    animation = "fade",
+})
+
+hl.layer_rule({
+    match = { namespace = "selection" },
+    animation = "fade",
+})
+
+hl.layer_rule({
+    match = { namespace = "wayfreeze" },
+    animation = "fade",
+})
+
+hl.layer_rule({
+    match = { namespace = "launcher" },
+    animation = "popin 80%",
+    blur = true,
+})
+
+hl.layer_rule({
+    match = { namespace = "caelestia-(border-exclusion|area-picker)" },
+    no_anim = true,
+})
+
+hl.layer_rule({
+    match = { namespace = "caelestia-(drawers|background)" },
+    animation = "fade",
+})
+
+hl.gesture({
+    fingers = workspaceSwipeFingers,
+    direction = "horizontal",
+    action = "workspace",
+})
+hl.gesture({
+    fingers = gestureFingers,
+    direction = "up",
+    action = "special",
+    workspace_name = "special",
+})
+hl.gesture({
+    fingers = gestureFingers,
+    direction = "down",
+    action = function()
+        hl.dispatch(hl.dsp.exec_cmd("caelestia toggle specialws"))
+    end,
+})
+hl.gesture({
+    fingers = gestureFingersMore,
+    direction = "down",
+    action = function()
+        hl.dispatch(hl.dsp.exec_cmd("systemctl suspend-then-hibernate"))
+    end,
+})
+
+hl.define_submap("global", function()
+
+    hl.bind("SUPER + mouse:272", hl.dsp.global("caelestia:launcherInterrupt"), { non_consuming = true, ignore_mods = true })
+    hl.bind("SUPER + mouse:273", hl.dsp.global("caelestia:launcherInterrupt"), { non_consuming = true, ignore_mods = true })
+    hl.bind("SUPER + mouse:274", hl.dsp.global("caelestia:launcherInterrupt"), { non_consuming = true, ignore_mods = true })
+    hl.bind("SUPER + mouse:275", hl.dsp.global("caelestia:launcherInterrupt"), { non_consuming = true, ignore_mods = true })
+    hl.bind("SUPER + mouse:276", hl.dsp.global("caelestia:launcherInterrupt"), { non_consuming = true, ignore_mods = true })
+    hl.bind("SUPER + mouse:277", hl.dsp.global("caelestia:launcherInterrupt"), { non_consuming = true, ignore_mods = true })
+    hl.bind("SUPER + mouse_up", hl.dsp.global("caelestia:launcherInterrupt"), { non_consuming = true, ignore_mods = true })
+    hl.bind("SUPER + mouse_down", hl.dsp.global("caelestia:launcherInterrupt"), { non_consuming = true, ignore_mods = true })
+
+    hl.bind("CTRL + ALT + Delete", hl.dsp.global("caelestia:session"))
+    hl.bind("SUPER + N", hl.dsp.global("caelestia:sidebar"))
+    hl.bind("CTRL + ALT + C", hl.dsp.global("caelestia:clearNotifs"), { locked = true })
+    hl.bind("SUPER + K", hl.dsp.global("caelestia:showall"))
+    hl.bind("SUPER + L", hl.dsp.global("caelestia:lock"))
+
+    hl.bind("SUPER + ALT + L", hl.dsp.exec_cmd("caelestia shell -d"), { locked = true })
+    hl.bind("SUPER + ALT + L", hl.dsp.global("caelestia:lock"), { locked = true })
+
+    hl.bind("XF86MonBrightnessUp", hl.dsp.global("caelestia:brightnessUp"), { locked = true })
+    hl.bind("XF86MonBrightnessDown", hl.dsp.global("caelestia:brightnessDown"), { locked = true })
+
+    hl.bind("CTRL + SUPER + Space", hl.dsp.global("caelestia:mediaToggle"), { locked = true })
+    hl.bind("XF86AudioPlay", hl.dsp.global("caelestia:mediaToggle"), { locked = true })
+    hl.bind("XF86AudioPause", hl.dsp.global("caelestia:mediaToggle"), { locked = true })
+    hl.bind("CTRL + SUPER + Equal", hl.dsp.global("caelestia:mediaNext"), { locked = true })
+    hl.bind("XF86AudioNext", hl.dsp.global("caelestia:mediaNext"), { locked = true })
+    hl.bind("CTRL + SUPER + Minus", hl.dsp.global("caelestia:mediaPrev"), { locked = true })
+    hl.bind("XF86AudioPrev", hl.dsp.global("caelestia:mediaPrev"), { locked = true })
+    hl.bind("XF86AudioStop", hl.dsp.global("caelestia:mediaStop"), { locked = true })
+
+    hl.bind("CTRL + SUPER + SHIFT + R", hl.dsp.exec_cmd("qs -c caelestia kill"), { release = true })
+    hl.bind("CTRL + SUPER + ALT + R", hl.dsp.exec_cmd("qs -c caelestia kill; sleep .1; caelestia shell -d"), { release = true })
+
+local wsaction = "~/.config/hypr/scripts/wsaction.fish"
+hl.bind(kbGoToWs .. " + 1", hl.dsp.exec_cmd(wsaction .. " workspace 1"))
+hl.bind(kbGoToWs .. " + 2", hl.dsp.exec_cmd(wsaction .. " workspace 2"))
+hl.bind(kbGoToWs .. " + 3", hl.dsp.exec_cmd(wsaction .. " workspace 3"))
+hl.bind(kbGoToWs .. " + 4", hl.dsp.exec_cmd(wsaction .. " workspace 4"))
+hl.bind(kbGoToWs .. " + 5", hl.dsp.exec_cmd(wsaction .. " workspace 5"))
+hl.bind(kbGoToWs .. " + 6", hl.dsp.exec_cmd(wsaction .. " workspace 6"))
+hl.bind(kbGoToWs .. " + 7", hl.dsp.exec_cmd(wsaction .. " workspace 7"))
+hl.bind(kbGoToWs .. " + 8", hl.dsp.exec_cmd(wsaction .. " workspace 8"))
+hl.bind(kbGoToWs .. " + 9", hl.dsp.exec_cmd(wsaction .. " workspace 9"))
+hl.bind(kbGoToWs .. " + 0", hl.dsp.exec_cmd(wsaction .. " workspace 10"))
+hl.bind(kbGoToWsGroup .. " + 1", hl.dsp.exec_cmd(wsaction .. " -g workspace 1"))
+hl.bind(kbGoToWsGroup .. " + 2", hl.dsp.exec_cmd(wsaction .. " -g workspace 2"))
+hl.bind(kbGoToWsGroup .. " + 3", hl.dsp.exec_cmd(wsaction .. " -g workspace 3"))
+hl.bind(kbGoToWsGroup .. " + 4", hl.dsp.exec_cmd(wsaction .. " -g workspace 4"))
+hl.bind(kbGoToWsGroup .. " + 5", hl.dsp.exec_cmd(wsaction .. " -g workspace 5"))
+hl.bind(kbGoToWsGroup .. " + 6", hl.dsp.exec_cmd(wsaction .. " -g workspace 6"))
+hl.bind(kbGoToWsGroup .. " + 7", hl.dsp.exec_cmd(wsaction .. " -g workspace 7"))
+hl.bind(kbGoToWsGroup .. " + 8", hl.dsp.exec_cmd(wsaction .. " -g workspace 8"))
+hl.bind(kbGoToWsGroup .. " + 9", hl.dsp.exec_cmd(wsaction .. " -g workspace 9"))
+hl.bind(kbGoToWsGroup .. " + 0", hl.dsp.exec_cmd(wsaction .. " -g workspace 10"))
+hl.bind("SUPER + mouse_down", hl.dsp.focus({ workspace = -1 }))
+hl.bind("SUPER + mouse_up", hl.dsp.focus({ workspace = "+1" }))
+hl.bind("CTRL + SUPER + left", hl.dsp.focus({ workspace = -1 }), { repeating = true })
+hl.bind("CTRL + SUPER + right", hl.dsp.focus({ workspace = "+1" }), { repeating = true })
+hl.bind("SUPER + Page_Up", hl.dsp.focus({ workspace = -1 }), { repeating = true })
+hl.bind("SUPER + Page_Down", hl.dsp.focus({ workspace = "+1" }), { repeating = true })
+hl.bind("CTRL + SUPER + mouse_down", hl.dsp.focus({ workspace = -10 }))
+hl.bind("CTRL + SUPER + mouse_up", hl.dsp.focus({ workspace = "+10" }))
+hl.bind("SUPER + S", hl.dsp.exec_cmd("caelestia toggle specialws"))
+
+hl.bind(kbMoveWinToWs .. " + 1", hl.dsp.exec_cmd(wsaction .. " movetoworkspace 1"))
+hl.bind(kbMoveWinToWs .. " + 2", hl.dsp.exec_cmd(wsaction .. " movetoworkspace 2"))
+hl.bind(kbMoveWinToWs .. " + 3", hl.dsp.exec_cmd(wsaction .. " movetoworkspace 3"))
+hl.bind(kbMoveWinToWs .. " + 4", hl.dsp.exec_cmd(wsaction .. " movetoworkspace 4"))
+hl.bind(kbMoveWinToWs .. " + 5", hl.dsp.exec_cmd(wsaction .. " movetoworkspace 5"))
+hl.bind(kbMoveWinToWs .. " + 6", hl.dsp.exec_cmd(wsaction .. " movetoworkspace 6"))
+hl.bind(kbMoveWinToWs .. " + 7", hl.dsp.exec_cmd(wsaction .. " movetoworkspace 7"))
+hl.bind(kbMoveWinToWs .. " + 8", hl.dsp.exec_cmd(wsaction .. " movetoworkspace 8"))
+hl.bind(kbMoveWinToWs .. " + 9", hl.dsp.exec_cmd(wsaction .. " movetoworkspace 9"))
+hl.bind(kbMoveWinToWs .. " + 0", hl.dsp.exec_cmd(wsaction .. " movetoworkspace 10"))
+hl.bind(kbMoveWinToWsGroup .. " + 1", hl.dsp.exec_cmd(wsaction .. " -g movetoworkspace 1"))
+hl.bind(kbMoveWinToWsGroup .. " + 2", hl.dsp.exec_cmd(wsaction .. " -g movetoworkspace 2"))
+hl.bind(kbMoveWinToWsGroup .. " + 3", hl.dsp.exec_cmd(wsaction .. " -g movetoworkspace 3"))
+hl.bind(kbMoveWinToWsGroup .. " + 4", hl.dsp.exec_cmd(wsaction .. " -g movetoworkspace 4"))
+hl.bind(kbMoveWinToWsGroup .. " + 5", hl.dsp.exec_cmd(wsaction .. " -g movetoworkspace 5"))
+hl.bind(kbMoveWinToWsGroup .. " + 6", hl.dsp.exec_cmd(wsaction .. " -g movetoworkspace 6"))
+hl.bind(kbMoveWinToWsGroup .. " + 7", hl.dsp.exec_cmd(wsaction .. " -g movetoworkspace 7"))
+hl.bind(kbMoveWinToWsGroup .. " + 8", hl.dsp.exec_cmd(wsaction .. " -g movetoworkspace 8"))
+hl.bind(kbMoveWinToWsGroup .. " + 9", hl.dsp.exec_cmd(wsaction .. " -g movetoworkspace 9"))
+hl.bind(kbMoveWinToWsGroup .. " + 0", hl.dsp.exec_cmd(wsaction .. " -g movetoworkspace 10"))
+hl.bind("SUPER + ALT + Page_Up", hl.dsp.window.move({ workspace = -1 }), { repeating = true })
+hl.bind("SUPER + ALT + Page_Down", hl.dsp.window.move({ workspace = "+1" }), { repeating = true })
+hl.bind("SUPER + ALT + mouse_down", hl.dsp.window.move({ workspace = -1 }))
+hl.bind("SUPER + ALT + mouse_up", hl.dsp.window.move({ workspace = "+1" }))
+hl.bind("CTRL + SUPER + SHIFT + right", hl.dsp.window.move({ workspace = "+1" }), { repeating = true })
+hl.bind("CTRL + SUPER + SHIFT + left", hl.dsp.window.move({ workspace = -1 }), { repeating = true })
+hl.bind("CTRL + SUPER + SHIFT + up", hl.dsp.window.move({ workspace = "special:special" }))
+hl.bind("CTRL + SUPER + SHIFT + down", hl.dsp.window.move({ workspace = "e+0" }))
+hl.bind("SUPER + ALT + S", hl.dsp.window.move({ workspace = "special:special" }))
+
+hl.bind("SHIFT + ALT + Tab", hl.dsp.window.cycle_next({ next = false }), { repeating = true })
+hl.bind("CTRL + ALT + Tab", hl.dsp.group.next(), { repeating = true })
+hl.bind("CTRL + SHIFT + ALT + Tab", hl.dsp.group.prev(), { repeating = true })
+hl.bind("SUPER + Comma", hl.dsp.group.toggle())
+hl.bind("SUPER + U", hl.dsp.window.move({ out_of_group = true }))
+hl.bind("SUPER + SHIFT + Comma", hl.dsp.group.lock_active({ action = "toggle" }))
+
+hl.bind("SUPER + left", hl.dsp.focus({ direction = "left" }))
+hl.bind("SUPER + right", hl.dsp.focus({ direction = "right" }))
+hl.bind("SUPER + up", hl.dsp.focus({ direction = "up" }))
+hl.bind("SUPER + down", hl.dsp.focus({ direction = "down" }))
+hl.bind("SUPER + SHIFT + left", hl.dsp.window.move({ direction = "l" }))
+hl.bind("SUPER + SHIFT + right", hl.dsp.window.move({ direction = "r" }))
+hl.bind("SUPER + SHIFT + up", hl.dsp.window.move({ direction = "u" }))
+hl.bind("SUPER + SHIFT + down", hl.dsp.window.move({ direction = "d" }))
+hl.bind("SUPER + Minus", function() local w = hl.get_active_window(); if not w then return end; hl.dispatch(hl.dsp.window.resize({ x = math.floor(w.size.x * -10 / 100), y = 0, relative = true })) end, { repeating = true })
+hl.bind("SUPER + Equal", function() local w = hl.get_active_window(); if not w then return end; hl.dispatch(hl.dsp.window.resize({ x = math.floor(w.size.x * 10 / 100), y = 0, relative = true })) end, { repeating = true })
+hl.bind("SUPER + SHIFT + Minus", function() local w = hl.get_active_window(); if not w then return end; hl.dispatch(hl.dsp.window.resize({ x = 0, y = math.floor(w.size.y * -10 / 100), relative = true })) end, { repeating = true })
+hl.bind("SUPER + SHIFT + Equal", function() local w = hl.get_active_window(); if not w then return end; hl.dispatch(hl.dsp.window.resize({ x = 0, y = math.floor(w.size.y * 10 / 100), relative = true })) end, { repeating = true })
+hl.bind("SUPER + ALT + left", function() local w = hl.get_active_window(); if not w then return end; hl.dispatch(hl.dsp.window.resize({ x = math.floor(w.size.x * -10 / 100), y = 0, relative = true })) end, { repeating = true })
+hl.bind("SUPER + ALT + right", function() local w = hl.get_active_window(); if not w then return end; hl.dispatch(hl.dsp.window.resize({ x = math.floor(w.size.x * 10 / 100), y = 0, relative = true })) end, { repeating = true })
+hl.bind("SUPER + ALT + up", function() local w = hl.get_active_window(); if not w then return end; hl.dispatch(hl.dsp.window.resize({ x = 0, y = math.floor(w.size.y * -10 / 100), relative = true })) end, { repeating = true })
+hl.bind("SUPER + ALT + down", function() local w = hl.get_active_window(); if not w then return end; hl.dispatch(hl.dsp.window.resize({ x = 0, y = math.floor(w.size.y * 10 / 100), relative = true })) end, { repeating = true })
+hl.bind("SUPER + mouse:272", hl.dsp.window.drag())
+hl.bind("SUPER + Z", hl.dsp.window.drag())
+hl.bind("SUPER + mouse:273", hl.dsp.window.resize())
+hl.bind("SUPER + X", hl.dsp.window.resize())
+hl.bind("CTRL + SUPER + Backslash", hl.dsp.window.center() --[[ legacy `1` arg (respect-reserved) has no typed equivalent in 0.55 ]])
+hl.bind("CTRL + SUPER + ALT + Backslash", function() local m = hl.get_active_monitor(); if not m then return end; hl.dispatch(hl.dsp.window.resize({ x = math.floor(m.width * 55 / 100), y = math.floor(m.height * 70 / 100) })) end)
+hl.bind("CTRL + SUPER + ALT + Backslash", hl.dsp.window.center() --[[ legacy `1` arg (respect-reserved) has no typed equivalent in 0.55 ]])
+hl.bind("SUPER + ALT + Backslash", hl.dsp.exec_cmd("caelestia resizer pip"))
+hl.bind("SUPER + P", hl.dsp.window.pin())
+hl.bind("SUPER + ALT + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
+hl.bind("SUPER + ALT + Space", hl.dsp.window.float())
+hl.bind("SUPER + Q", hl.dsp.window.close())
+
+hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("caelestia toggle sysmon"))
+hl.bind("SUPER + M", hl.dsp.exec_cmd("caelestia toggle music"))
+hl.bind("SUPER + D", hl.dsp.exec_cmd("caelestia toggle communication"))
+hl.bind("SUPER + R", hl.dsp.exec_cmd("caelestia toggle todo"))
+
+hl.bind("SUPER + T", hl.dsp.exec_cmd("app2unit -- " .. terminal))
+hl.bind("SUPER + B", hl.dsp.exec_cmd("app2unit -- firefox"))
+hl.bind("SUPER + C", hl.dsp.exec_cmd("app2unit -- code"))
+hl.bind("SUPER + E", hl.dsp.exec_cmd("app2unit -- dolphin"))
+hl.bind("SUPER + ALT + E", hl.dsp.exec_cmd("app2unit -- thunar"))
+hl.bind("CTRL + ALT + Escape", hl.dsp.exec_cmd("app2unit -- qps"))
+hl.bind("CTRL + ALT + V", hl.dsp.exec_cmd("app2unit -- pavucontrol"))
+
+hl.bind("Print", hl.dsp.exec_cmd("caelestia screenshot"), { locked = true })
+hl.bind("SUPER + SHIFT + S", hl.dsp.global("caelestia:screenshotFreeze"))
+hl.bind("SUPER + SHIFT + ALT + S", hl.dsp.global("caelestia:screenshot"))
+hl.bind("SUPER + ALT + R", hl.dsp.exec_cmd("caelestia record -s"))
+hl.bind("CTRL + ALT + R", hl.dsp.exec_cmd("caelestia record"))
+hl.bind("SUPER + SHIFT + ALT + R", hl.dsp.exec_cmd("caelestia record -r"))
+hl.bind("SUPER + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a"))
+
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
+hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ " .. volumeStep .. "%+"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ " .. volumeStep .. "%-"), { locked = true, repeating = true })
+
+hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("systemctl suspend-then-hibernate"), { locked = true })
+
+hl.bind("SUPER + V", hl.dsp.exec_cmd("pkill fuzzel || caelestia clipboard"))
+hl.bind("SUPER + ALT + V", hl.dsp.exec_cmd("pkill fuzzel || caelestia clipboard -d"))
+hl.bind("SUPER + Period", hl.dsp.exec_cmd("pkill fuzzel || caelestia emoji -p"))
+hl.bind("CTRL + SHIFT + ALT + V", hl.dsp.exec_cmd("sleep 0.5s && ydotool type -d 1 \"$(cliphist list | head -1 | cliphist decode)\""), { locked = true })
+
+hl.bind("SUPER + ALT + f12", hl.dsp.exec_cmd("notify-send -u low -i dialog-information-symbolic 'Test notification' \"Here's a really long message to test truncation and wrapping\\nYou can middle click or flick this notification to dismiss it!\" -a 'Shell' -A \"Test1=I got it!\" -A \"Test2=Another action\""), { locked = true })
+
+-- Keep user overrides live instead of freezing their current contents here.
 dofile("/home/enko/.config/caelestia/hypr-user.lua")
 
--- HyprMod managed settings
-require("hyprland-gui")
+hl.bind("CTRL + ALT + Tab", hl.dsp.window.cycle_next({ next = true }), { repeating = true })
+hl.bind("ALT + Tab", hl.dsp.group.prev(), { repeating = true })
+end)
+hl.config({
+    general = {
+        layout = "dwindle",
+        allow_tearing = false, -- Allows `immediate` window rule to work
+        gaps_workspaces = workspaceGaps,
+        gaps_in = windowGapsIn,
+        gaps_out = 10,
+        border_size = windowBorderSize,
+        col = {
+            active_border = activeWindowBorderColour,
+            inactive_border = inactiveWindowBorderColour,
+        },
+        resize_on_border = false,
+    },
+    dwindle = {
+        preserve_split = true,
+        smart_split = false,
+        smart_resizing = true,
+    },
+    -- ---- hyprland/input.conf ----
+    input = {
+        kb_layout = "us",
+        numlock_by_default = false,
+        repeat_delay = 250,
+        repeat_rate = 35,
+        focus_on_close = 1,
+        touchpad = {
+            natural_scroll = true,
+            disable_while_typing = touchpadDisableTyping,
+            scroll_factor = touchpadScrollFactor,
+        },
+    },
+    binds = {
+        scroll_event_delay = 0,
+    },
+    cursor = {
+        hotspot_padding = 1,
+    },
+    -- ---- hyprland/misc.conf ----
+    misc = {
+        vrr = 1,
+        animate_manual_resizes = false,
+        animate_mouse_windowdragging = false,
+        disable_hyprland_logo = true,
+        force_default_wallpaper = 0,
+        on_focus_under_fullscreen = 2,
+        allow_session_lock_restore = true,
+        middle_click_paste = false,
+        focus_on_activate = true,
+        session_lock_xray = true,
+        mouse_move_enables_dpms = true,
+        key_press_enables_dpms = true,
+        background_color = "rgb(" .. surfaceContainer .. ")",
+    },
+    debug = {
+        error_position = 1,
+    },
+    -- ---- hyprland/animations.conf ----
+    animations = {
+        enabled = true,
+        -- Animation curves
+        -- Animation configs
+    },
+    -- ---- hyprland/decoration.conf ----
+    decoration = {
+        rounding = 15,
+        blur = {
+            enabled = true,
+            xray = blurXray,
+            special = blurSpecialWs,
+            ignore_opacity = true, -- Allows opacity blurring
+            new_optimizations = true,
+            popups = blurPopups,
+            input_methods = blurInputMethods,
+            size = 10,
+            passes = 1,
+            brightness = 1.0,
+            contrast = 0.89,
+            noise = 0.012,
+            vibrancy = 0.12,
+            vibrancy_darkness = 1.0,
+        },
+        shadow = {
+            enabled = shadowEnabled,
+            range = shadowRange,
+            render_power = shadowRenderPower,
+            color = shadowColour,
+        },
+        active_opacity = 1.0,
+        inactive_opacity = 1.0,
+    },
+    -- ---- hyprland/group.conf ----
+    group = {
+        col = {
+            border_active = activeWindowBorderColour,
+            border_inactive = inactiveWindowBorderColour,
+            border_locked_active = activeWindowBorderColour,
+            border_locked_inactive = inactiveWindowBorderColour,
+        },
+        groupbar = {
+            font_family = "JetBrains Mono NF",
+            font_size = 15,
+            gradients = true,
+            gradient_round_only_edges = false,
+            gradient_rounding = 5,
+            height = 25,
+            indicator_height = 0,
+            gaps_in = 3,
+            gaps_out = 3,
+            text_color = "rgb(" .. onPrimary .. ")",
+            col = {
+                active = "rgba(" .. primaryd4 .. ")",
+                inactive = "rgba(" .. outlined4 .. ")",
+                locked_active = "rgba(" .. primaryd4 .. ")",
+                locked_inactive = "rgba(" .. secondaryd4 .. ")",
+            },
+        },
+    },
+    -- ---- hyprland/execs.conf ----
+    -- Keyring and auth
+    -- Clipboard history
+    -- Auto delete trash 30 days old
+    -- Cursors
+    -- Location provider and night light
+    -- Forward bluetooth media commands to MPRIS
+    -- Resize and move windows based on matches (e.g. pip)
+    -- Start shell
+    -- ---- hyprland/rules.conf ----
+    -- ######## Window rules ########
+    -- Float
+    -- Float, resize and center
+    -- Special workspaces
+    -- Dialogs
+    -- Picture in picture (resize and move done via script)
+    -- Creative software
+    -- Ueberzugpp
+    -- Steam
+    -- Games (Steam, Lutris/Wine, Gamescope)
+    -- Minecraft launcher consoles
+    -- Autodesk Fusion 360
+    -- Ugh xwayland popups
+    -- ######## Workspace rules ########
+    -- ######## Layer rules ########
+    -- Fuzzel
+    -- Shell
+    -- ---- hyprland/gestures.conf ----
+    gestures = {
+        workspace_swipe_distance = 700,
+        workspace_swipe_cancel_ratio = 0.15,
+        workspace_swipe_min_speed_to_force = 5,
+        workspace_swipe_direction_lock = true,
+        workspace_swipe_direction_lock_threshold = 10,
+        workspace_swipe_create_new = true,
+    },
+    -- ---- hyprland/keybinds.conf ----
+    -- ## Shell keybinds
+    -- Launcher
+    -- bindi = SUPER, Super_L, global, caelestia:launcher
+    -- Misc
+    -- Restore lock
+    -- Brightness
+    -- Media
+    -- Kill/restart
+    -- Go to workspace #
+    -- Go to workspace group #
+    -- Go to workspace -1/+1
+    -- Go to workspace group -1/+1
+    -- Toggle special workspace
+    -- Move window to workspace #
+    -- Move window to workspace group #
+    -- Move window to workspace -1/+1
+    -- Move window to/from special workspace
+    -- Window groups
+    -- Window actions
+    -- Special workspace toggles
+    -- Apps
+    --bind = SUPER, G, exec, app2unit -- github-desktop
+    -- Utilities
+    -- Volume
+    -- Sleep
+    -- Clipboard and emoji picker
+    -- Testing
+    -- ---- hyprland/scrolling.conf ----
+    scrolling = {
+        fullscreen_on_one_column = true,
+        focus_fit_method = 1,
+        column_width = 0.5,
+        follow_focus = true,
+        follow_min_visible = 0.0,
+        explicit_column_widths = "0.35, 0.5, 0.65, 1.0",
+    },
+    -- ---- /home/enko/.config/caelestia/hypr-user.conf ----
+    -- HyprMod-managed overrides from hyprland-gui.conf are folded above.
+})
+
+hl.on("hyprland.start", function()
+    hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
+    hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
+    hl.exec_cmd("wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("wl-paste --type image --watch cliphist store")
+    hl.exec_cmd("trash-empty 30")
+    hl.exec_cmd("hyprctl setcursor " .. cursorTheme .. " " .. cursorSize)
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme '" .. cursorTheme .. "'")
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-size " .. cursorSize)
+    hl.exec_cmd("/usr/lib/geoclue-2.0/demos/agent")
+    hl.exec_cmd("sleep 1 && gammastep")
+    hl.exec_cmd("mpris-proxy")
+    hl.exec_cmd("caelestia resizer -d")
+    hl.exec_cmd("caelestia shell -d")
+end)
+
+hl.on("config.reloaded", function()
+    hl.exec_cmd("hyprctl dispatch submap global")
+end)
