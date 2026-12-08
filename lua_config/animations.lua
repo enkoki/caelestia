@@ -2,6 +2,7 @@ hl.curve("specialWorkSwitch", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1
 hl.curve("emphasizedAccel", { type = "bezier", points = { { 0.3, 0 }, { 0.8, 0.15 } } })
 hl.curve("emphasizedDecel", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })
 hl.curve("standard", { type = "bezier", points = { { 0.2, 0 }, { 0, 1 } } })
+
 hl.animation({
     leaf = "layersIn",
     enabled = true,
@@ -18,9 +19,7 @@ hl.animation({
 })
 hl.animation({
     leaf = "fadeLayers",
-    enabled = true,
-    speed = 5,
-    bezier = "standard",
+    enabled = false,
 })
 hl.animation({
     leaf = "windowsIn",
@@ -40,26 +39,45 @@ hl.animation({
     speed = 6,
     bezier = "standard",
 })
+
+-- speed is duration in ds (10 = 1s). Keep workspace switches snappy.
 hl.animation({
     leaf = "workspaces",
-    enabled = false,
+    enabled = true,
+    speed = 2,
+    bezier = "standard",
+    style = "slide",
 })
 hl.animation({
     leaf = "workspacesIn",
-    enabled = false,
+    enabled = true,
+    speed = 2,
+    bezier = "standard",
+    style = "slide",
 })
 hl.animation({
     leaf = "workspacesOut",
-    enabled = false,
+    enabled = true,
+    speed = 2,
+    bezier = "standard",
+    style = "slide",
 })
+-- No bottom slide for Discord/Slack/etc. scratchpads.
 hl.animation({
     leaf = "specialWorkspace",
     enabled = false,
 })
--- Instant workspace switches + fade/border anims often flash the top of apps.
--- fadeSwitch (Hyprland 0.55+) is a known source of workspace/window flicker.
+
 hl.animation({
     leaf = "fade",
+    enabled = false,
+})
+hl.animation({
+    leaf = "fadeIn",
+    enabled = false,
+})
+hl.animation({
+    leaf = "fadeOut",
     enabled = false,
 })
 hl.animation({

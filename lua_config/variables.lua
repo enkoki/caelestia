@@ -22,8 +22,8 @@ blurSize = 8
 blurPasses = 2
 blurXray = false
 
--- Shadow
-shadowEnabled = true
+-- Shadow off: top-edge shadow damage often flickers on workspace switch.
+shadowEnabled = false
 shadowRange = 20
 shadowRenderPower = 3
 

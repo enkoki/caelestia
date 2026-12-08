@@ -12,6 +12,9 @@ hl.config({
         blur = {
             enabled = true,
         },
+        shadow = {
+            enabled = false,
+        },
     },
     dwindle = {
         special_scale_factor = 1.0,
@@ -27,13 +30,13 @@ hl.config({
 hl.animation({
     leaf = "windows",
     enabled = true,
-    speed = 8.0,
+    speed = 5.0,
     bezier = "default",
 })
 hl.animation({
     leaf = "layers",
     enabled = true,
-    speed = 8.0,
+    speed = 5.0,
     bezier = "default",
 })
 hl.animation({
@@ -41,15 +44,7 @@ hl.animation({
     enabled = false,
 })
 hl.animation({
-    leaf = "workspaces",
-    enabled = false,
-})
-hl.animation({
-    leaf = "workspacesIn",
-    enabled = false,
-})
-hl.animation({
-    leaf = "workspacesOut",
+    leaf = "fade",
     enabled = false,
 })
 hl.animation({
@@ -57,6 +52,27 @@ hl.animation({
     enabled = false,
 })
 hl.animation({
-    leaf = "fade",
+    leaf = "workspaces",
+    enabled = true,
+    speed = 2.0,
+    bezier = "default",
+    style = "slide",
+})
+hl.animation({
+    leaf = "workspacesIn",
+    enabled = true,
+    speed = 2.0,
+    bezier = "default",
+    style = "slide",
+})
+hl.animation({
+    leaf = "workspacesOut",
+    enabled = true,
+    speed = 2.0,
+    bezier = "default",
+    style = "slide",
+})
+hl.animation({
+    leaf = "specialWorkspace",
     enabled = false,
 })
