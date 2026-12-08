@@ -165,6 +165,13 @@ hl.window_rule({
 
 hl.window_rule({
     match = {
+        class = "[Ss]lack",
+    },
+    workspace = "special:slack",
+})
+
+hl.window_rule({
+    match = {
         class = "discord|equibop|vesktop|whatsapp",
     },
     workspace = "special:communication",
@@ -175,6 +182,13 @@ hl.window_rule({
         class = "Todoist",
     },
     workspace = "special:todo",
+})
+
+hl.window_rule({
+    match = {
+        class = "[Cc]ursor",
+    },
+    workspace = "special:cursor",
 })
 
 hl.window_rule({
@@ -308,15 +322,8 @@ hl.window_rule({
     no_shadow = true,
     rounding = 10,
 })
-hl.workspace_rule({
-    workspace = "w[tv1]s[false]",
-    gaps_out = singleWindowGapsOut,
-})
-
-hl.workspace_rule({
-    workspace = "f[1]s[false]",
-    gaps_out = singleWindowGapsOut,
-})
+-- Single-window gap overrides removed: they fought the bar chrome toggle
+-- (Super+Shift+K). Outer gaps are controlled by general.gaps_out instead.
 
 hl.layer_rule({
     match = { namespace = "hyprpicker" },
@@ -351,6 +358,6 @@ hl.layer_rule({
 
 hl.layer_rule({
     match = { namespace = "caelestia-(drawers|background)" },
-    animation = "fade",
+    no_anim = true,
 })
 

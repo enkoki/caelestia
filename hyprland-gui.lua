@@ -44,3 +44,19 @@ hl.animation({
     leaf = "workspaces",
     enabled = false,
 })
+hl.animation({
+    leaf = "workspacesIn",
+    enabled = false,
+})
+hl.animation({
+    leaf = "workspacesOut",
+    enabled = false,
+})
+hl.animation({
+    leaf = "fadeSwitch",
+    enabled = false,
+})
+hl.animation({
+    leaf = "fade",
+    enabled = false,
+})

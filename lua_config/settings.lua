@@ -38,7 +38,8 @@ hl.config({
     },
     -- ---- hyprland/misc.conf ----
     misc = {
-        vrr = 1,
+        -- 2 = fullscreen only; vrr=1 often flickers the top of apps on workspace switch.
+        vrr = 2,
         animate_manual_resizes = false,
         animate_mouse_windowdragging = false,
         disable_hyprland_logo = true,

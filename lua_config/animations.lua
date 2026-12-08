@@ -42,32 +42,35 @@ hl.animation({
 })
 hl.animation({
     leaf = "workspaces",
-    enabled = true,
-    speed = 5,
-    bezier = "standard",
+    enabled = false,
+})
+hl.animation({
+    leaf = "workspacesIn",
+    enabled = false,
+})
+hl.animation({
+    leaf = "workspacesOut",
+    enabled = false,
 })
 hl.animation({
     leaf = "specialWorkspace",
-    enabled = true,
-    speed = 4,
-    bezier = "specialWorkSwitch",
-    style = "slidefadevert 15%",
+    enabled = false,
 })
+-- Instant workspace switches + fade/border anims often flash the top of apps.
+-- fadeSwitch (Hyprland 0.55+) is a known source of workspace/window flicker.
 hl.animation({
     leaf = "fade",
-    enabled = true,
-    speed = 6,
-    bezier = "standard",
+    enabled = false,
 })
 hl.animation({
     leaf = "fadeDim",
-    enabled = true,
-    speed = 6,
-    bezier = "standard",
+    enabled = false,
+})
+hl.animation({
+    leaf = "fadeSwitch",
+    enabled = false,
 })
 hl.animation({
     leaf = "border",
-    enabled = true,
-    speed = 6,
-    bezier = "standard",
+    enabled = false,
 })

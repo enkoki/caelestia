@@ -34,7 +34,7 @@ windowGapsOut = 5
 singleWindowGapsOut = 5
 
 -- Window styling
-windowOpacity = 0.95
+windowOpacity = 1.0
 windowRounding = 15
 
 windowBorderSize = 1
@@ -74,9 +74,9 @@ kbCloseWindow = "SUPER, Q"
 
 -- Special workspace toggles
 kbSystemMonitor = "CTRL + SHIFT, Escape"
-kbMusic = "SUPER, M"
+kbSlack = "SUPER, M"
 kbCommunication = "SUPER, D"
-kbTodo = "SUPER, R"
+kbCursor = "SUPER, R"
 
 -- Apps
 kbTerminal = "SUPER, T"
@@ -89,5 +89,6 @@ kbSession = "CTRL + ALT, Delete"
 kbShowSidebar = "SUPER, N"
 kbClearNotifs = "CTRL + ALT, C"
 kbShowPanels = "SUPER, K"
+kbToggleBar = "SUPER + SHIFT, K"
 kbLock = "SUPER, L"
 kbRestoreLock = "SUPER + ALT, L"
