@@ -44,7 +44,7 @@ hl.define_submap("global", function()
     hl.bind("CTRL + ALT + Delete", hl.dsp.global("caelestia:session"))
     hl.bind("SUPER + N", hl.dsp.global("caelestia:sidebar"))
     hl.bind("CTRL + ALT + C", hl.dsp.global("caelestia:clearNotifs"), { locked = true })
-    hl.bind("SUPER + K", hl.dsp.global("caelestia:showall"))
+    hl.bind("SUPER + K", hl.dsp.global("caelestia:dashboard"))
     hl.bind("SUPER + SHIFT + K", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/toggle-bar.sh"))
     hl.bind("SUPER + L", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/share/quickshell-lockscreen/lock.sh"))
 
