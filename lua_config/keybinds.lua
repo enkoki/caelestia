@@ -46,10 +46,10 @@ hl.define_submap("global", function()
     hl.bind("CTRL + ALT + C", hl.dsp.global("caelestia:clearNotifs"), { locked = true })
     hl.bind("SUPER + K", hl.dsp.global("caelestia:showall"))
     hl.bind("SUPER + SHIFT + K", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/toggle-bar.sh"))
-    hl.bind("SUPER + L", hl.dsp.global("caelestia:lock"))
+    hl.bind("SUPER + L", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/share/quickshell-lockscreen/lock.sh"))
 
     hl.bind("SUPER + ALT + L", hl.dsp.exec_cmd("caelestia shell -d"), { locked = true })
-    hl.bind("SUPER + ALT + L", hl.dsp.global("caelestia:lock"), { locked = true })
+    hl.bind("SUPER + ALT + L", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/share/quickshell-lockscreen/lock.sh"), { locked = true })
 
     hl.bind("XF86MonBrightnessUp", hl.dsp.global("caelestia:brightnessUp"), { locked = true })
     hl.bind("XF86MonBrightnessDown", hl.dsp.global("caelestia:brightnessDown"), { locked = true })
