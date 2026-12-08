@@ -51,3 +51,6 @@ require("lua_config.gestures")
 require("lua_config.keybinds")
 require("lua_config.settings")
 require("lua_config.startup")
+
+-- HyprMod managed settings
+require("hyprland-gui")

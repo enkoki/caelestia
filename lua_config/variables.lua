@@ -30,8 +30,8 @@ shadowRenderPower = 3
 -- Gaps
 workspaceGaps = 20
 windowGapsIn = 5
-windowGapsOut = 10
-singleWindowGapsOut = 20
+windowGapsOut = 5
+singleWindowGapsOut = 5
 
 -- Window styling
 windowOpacity = 0.95
