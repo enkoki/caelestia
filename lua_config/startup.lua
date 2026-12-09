@@ -13,6 +13,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("mpris-proxy")
     hl.exec_cmd("caelestia resizer -d")
     hl.exec_cmd("caelestia shell -d")
+    -- Match gaps/rounding/border to bar.persistent (hidden bar => edge-to-edge)
+    hl.exec_cmd("sleep 0.5 && " .. os.getenv("HOME") .. "/.config/hypr/scripts/toggle-bar.sh sync")
 end)
 
 hl.on("config.reloaded", function()
